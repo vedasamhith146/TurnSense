@@ -1,0 +1,158 @@
+{
+  "evaluated_at": "2026-12-30 15:10:08",
+  "ood_real_dsp": {
+    "n_samples": 160,
+    "description": "100% unseen Hinglish, Devanagari Hindi, and English templates evaluated via REAL StreamingVAD + Acoustic DSP (zero train/serve skew).",
+    "turnsense_v2_f1_pct": 92.49,
+    "turnsense_v2_acc_pct": 91.88,
+    "turnsense_v2_auc": 0.9938,
+    "turnsense_v2_pir_pct": 16.25,
+    "turnsense_v2_mer_pct": 0.0,
+    "fixed_800ms_f1_pct": 29.68,
+    "fixed_800ms_pir_pct": 65.0
+  },
+  "adversarial_passed": 11,
+  "adversarial_total": 12,
+  "adversarial_cases": [
+    {
+      "case": "Devanagari Dangling Postposition",
+      "transcript": "\u092e\u0941\u091d\u0947 \u0926\u093f\u0932\u094d\u0932\u0940 \u0938\u0947...",
+      "silence_ms": 1500.0,
+      "expected": "HOLD",
+      "predicted": "HOLD",
+      "p_complete": 0.01,
+      "acoustic_gate": 0.4181,
+      "linguistic_gate": 0.5819,
+      "passed": true
+    },
+    {
+      "case": "Devanagari Complete SOV Statement",
+      "transcript": "\u092e\u0941\u091d\u0947 \u0926\u093f\u0932\u094d\u0932\u0940 \u0938\u0947 \u092e\u0941\u0902\u092c\u0908 \u0915\u0940 \u092b\u094d\u0932\u093e\u0907\u091f \u092c\u0941\u0915 \u0915\u0930\u0928\u0940 \u0939\u0948",
+      "silence_ms": 750.0,
+      "expected": "COMPLETE",
+      "predicted": "COMPLETE",
+      "p_complete": 0.99,
+      "acoustic_gate": 0.4594,
+      "linguistic_gate": 0.5406,
+      "passed": true
+    },
+    {
+      "case": "Hinglish Self-Repair (Incomplete)",
+      "transcript": "Mujhe Delhi se nahi Pune se",
+      "silence_ms": 1250.0,
+      "expected": "HOLD",
+      "predicted": "HOLD",
+      "p_complete": 0.01,
+      "acoustic_gate": 0.1964,
+      "linguistic_gate": 0.8036,
+      "passed": true
+    },
+    {
+      "case": "Hinglish Self-Repair (Completed)",
+      "transcript": "Mujhe Delhi se nahi, Pune se Mumbai jaana hai",
+      "silence_ms": 750.0,
+      "expected": "COMPLETE",
+      "predicted": "COMPLETE",
+      "p_complete": 0.99,
+      "acoustic_gate": 0.5472,
+      "linguistic_gate": 0.4528,
+      "passed": true
+    },
+    {
+      "case": "Noisy Room (Low SNR) Complete",
+      "transcript": "Haan mera order cancel kar do",
+      "silence_ms": 800.0,
+      "expected": "COMPLETE",
+      "predicted": "COMPLETE",
+      "p_complete": 0.99,
+      "acoustic_gate": 0.4013,
+      "linguistic_gate": 0.5987,
+      "passed": true
+    },
+    {
+      "case": "Noisy Room (Low SNR) Hesitation",
+      "transcript": "Arre ek second ruko mera",
+      "silence_ms": 1300.0,
+      "expected": "HOLD",
+      "predicted": "HOLD",
+      "p_complete": 0.01,
+      "acoustic_gate": 0.2799,
+      "linguistic_gate": 0.7201,
+      "passed": true
+    },
+    {
+      "case": "ASR Dropout (Empty Text) \u2014 Falling End",
+      "transcript": "(empty \u2014 ASR dropout)",
+      "silence_ms": 950.0,
+      "expected": "COMPLETE",
+      "predicted": "COMPLETE",
+      "p_complete": 0.99,
+      "acoustic_gate": 0.9596,
+      "linguistic_gate": 0.0404,
+      "passed": true
+    },
+    {
+      "case": "ASR Dropout (Empty Text) \u2014 Flat Hesitation",
+      "transcript": "(empty \u2014 ASR dropout)",
+      "silence_ms": 900.0,
+      "expected": "HOLD",
+      "predicted": "HOLD",
+      "p_complete": 0.01,
+      "acoustic_gate": 0.8984,
+      "linguistic_gate": 0.1016,
+      "passed": true
+    },
+    {
+      "case": "Monotone Complete Question (No Pitch Rise)",
+      "transcript": "Mera refund kab tak aayega?",
+      "silence_ms": 750.0,
+      "expected": "COMPLETE",
+      "predicted": "HOLD",
+      "p_complete": 0.4807,
+      "acoustic_gate": 0.3282,
+      "linguistic_gate": 0.6718,
+      "passed": false
+    },
+    {
+      "case": "Rising-Pitch Incomplete Clause",
+      "transcript": "I want to book a ticket from Delhi to",
+      "silence_ms": 1100.0,
+      "expected": "HOLD",
+      "predicted": "HOLD",
+      "p_complete": 0.01,
+      "acoustic_gate": 0.0649,
+      "linguistic_gate": 0.9351,
+      "passed": true
+    },
+    {
+      "case": "Ultra-Short Hinglish Confirmation",
+      "transcript": "Haan theek hai",
+      "silence_ms": 600.0,
+      "expected": "COMPLETE",
+      "predicted": "COMPLETE",
+      "p_complete": 0.99,
+      "acoustic_gate": 0.5685,
+      "linguistic_gate": 0.4315,
+      "passed": true
+    },
+    {
+      "case": "Extreme 1.8s Thinking Pause",
+      "transcript": "Wait a sec let me find the",
+      "silence_ms": 1800.0,
+      "expected": "HOLD",
+      "predicted": "HOLD",
+      "p_complete": 0.01,
+      "acoustic_gate": 0.1177,
+      "linguistic_gate": 0.8823,
+      "passed": true
+    }
+  ],
+  "fast_mode_latency": {
+    "mode": "V2 Production Fast Mode (Neural + GBDT + Platt only)",
+    "samples": 160,
+    "p50_ms": 7.204,
+    "p95_ms": 9.449,
+    "p99_ms": 13.63,
+    "throughput_inf_per_sec": 38.2
+  }
+}

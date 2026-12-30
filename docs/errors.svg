@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 352" role="img" aria-label="When should the assistant respond?">
+<rect width="920" height="352" rx="16" fill="#101929"/>
+<g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<text x="28" y="39" text-anchor="start" fill="#ffffff" font-size="24" font-weight="650">When should the assistant respond?</text>
+<text x="28" y="68" text-anchor="start" fill="#b6c6dd" font-size="16" font-weight="400">600 recorded clips   /   300 unfinished and 300 complete   /   Fewer errors is better</text>
+<text x="224" y="106" text-anchor="start" fill="#ffa480" font-size="16" font-weight="600">Early replies  ·  out of 300</text>
+<text x="561" y="106" text-anchor="start" fill="#60decd" font-size="16" font-weight="600">Missed endings  ·  out of 300</text>
+<text x="28" y="145" text-anchor="start" fill="#e2e8f0" font-size="17" font-weight="400">800 ms silence</text>
+<rect x="224" y="132" width="234.00" height="14" rx="5" fill="#28384f"/>
+<rect x="224" y="132" width="64.74" height="14" rx="5" fill="#ffa480"/>
+<text x="543" y="145" text-anchor="end" fill="#ffffff" font-size="17" font-weight="600">83</text>
+<rect x="561" y="132" width="234.00" height="14" rx="5" fill="#28384f"/>
+<rect x="561" y="132" width="154.44" height="14" rx="5" fill="#60decd"/>
+<text x="880" y="145" text-anchor="end" fill="#ffffff" font-size="17" font-weight="600">198</text>
+<text x="28" y="197" text-anchor="start" fill="#e2e8f0" font-size="17" font-weight="400">Boosted trees</text>
+<rect x="224" y="184" width="234.00" height="14" rx="5" fill="#28384f"/>
+<rect x="224" y="184" width="55.38" height="14" rx="5" fill="#ffa480"/>
+<text x="543" y="197" text-anchor="end" fill="#ffffff" font-size="17" font-weight="600">71</text>
+<rect x="561" y="184" width="234.00" height="14" rx="5" fill="#28384f"/>
+<rect x="561" y="184" width="38.22" height="14" rx="5" fill="#60decd"/>
+<text x="880" y="197" text-anchor="end" fill="#ffffff" font-size="17" font-weight="600">49</text>
+<text x="28" y="249" text-anchor="start" fill="#e2e8f0" font-size="17" font-weight="400">Gated neural net</text>
+<rect x="224" y="236" width="234.00" height="14" rx="5" fill="#28384f"/>
+<rect x="224" y="236" width="63.96" height="14" rx="5" fill="#ffa480"/>
+<text x="543" y="249" text-anchor="end" fill="#ffffff" font-size="17" font-weight="600">82</text>
+<rect x="561" y="236" width="234.00" height="14" rx="5" fill="#28384f"/>
+<rect x="561" y="236" width="23.40" height="14" rx="5" fill="#60decd"/>
+<text x="880" y="249" text-anchor="end" fill="#ffffff" font-size="17" font-weight="600">30</text>
+<text x="28" y="301" text-anchor="start" fill="#e2e8f0" font-size="17" font-weight="600">Ensemble</text>
+<rect x="224" y="288" width="234.00" height="14" rx="5" fill="#28384f"/>
+<rect x="224" y="288" width="44.46" height="14" rx="5" fill="#ffa480"/>
+<text x="543" y="301" text-anchor="end" fill="#ffffff" font-size="17" font-weight="600">57</text>
+<rect x="561" y="288" width="234.00" height="14" rx="5" fill="#28384f"/>
+<rect x="561" y="288" width="40.56" height="14" rx="5" fill="#60decd"/>
+<text x="880" y="301" text-anchor="end" fill="#ffffff" font-size="17" font-weight="600">52</text>
+</g></svg>

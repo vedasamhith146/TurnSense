@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TurnSense V3 — Real-Time Conversational Intelligence Engine</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>TurnSense <span class="badge-v2">V3</span></h1>
+        <p class="subtitle">V2 streaming decisions · V3 Whisper snapshots and recorded audio</p>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="live" role="tab">Live Console</button>
+      <button class="tab-btn" data-tab="benchmarks" role="tab">Benchmarks &amp; Ablation</button>
+      <button class="tab-btn" data-tab="insights" role="tab">Model Insights</button>
+    </nav>
+
+    <div class="status-pill" id="healthPill">
+      <span class="pulse-dot"></span>
+      <span id="healthText">Connecting...</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: LIVE CONSOLE ==================== -->
+    <section id="tab-live" class="tab-panel active">
+      <!-- Control Bar: Mic + Scenarios -->
+      <div class="card control-bar">
+        <div class="control-group">
+          <button id="micToggleBtn" class="btn btn-primary">
+            <span class="icon">●</span> Start Live Microphone
+          </button>
+          <button id="stopReplayBtn" class="btn btn-ghost hidden">■ Stop Replay</button>
+          <button id="snapshotBtn" class="btn btn-ghost" disabled title="Analyze up to the last eight seconds without stopping V2">Check last 8 s · V3</button>
+          <button id="resetTurnBtn" class="btn btn-ghost">Reset Turn</button>
+          <select id="asrLangSelect" class="select-input" title="Live Speech Recognition Language">
+            <option value="en-IN" selected>ASR: Hinglish / English (en-IN)</option>
+            <option value="hi-IN">ASR: Hindi (hi-IN)</option>
+            <option value="en-US">ASR: English (en-US)</option>
+          </select>
+        </div>
+
+        <div class="scenario-bar">
+          <span class="label-muted">Replay Scenarios:</span>
+          <div id="scenarioButtons" class="scenario-pills"></div>
+        </div>
+        <div class="scenario-bar" id="realClipsBar" style="width: 100%; border-top: 1px solid var(--border); padding-top: 10px;">
+          <span class="label-muted">Pipecat clips · V3 predictions</span>
+          <select id="clipSet" class="select-input" aria-label="Demo collection">
+            <option value="eng">English</option><option value="hin">Hindi</option>
+            <option value="mar">Marathi</option><option value="ben">Bengali</option>
+            <option value="original">Original six</option>
+          </select>
+          <div id="realClipButtons" class="scenario-pills"></div>
+          <span id="v3ClipVerdict" class="pill-info hidden"></span>
+        </div>
+      </div>
+
+      <p id="snapshotResult" class="pill-info" role="status" aria-live="polite">Start the mic and choose Check last 8 s for a separate Whisper prediction.</p>
+      <!-- Main Live Grid -->
+      <div class="grid-main">
+        <!-- Left Column: Transcript, Decision, Waveform & Timeline -->
+        <div class="col-stack">
+          <div class="card decision-hero">
+            <div class="hero-header">
+              <div>
+                <span class="eyebrow">TURN-TAKING STATE</span>
+                <div id="decisionBadge" class="decision-badge state-idle">IDLE — READY FOR SPEECH</div>
+              </div>
+              <div class="latency-readout">
+                <span class="eyebrow">TRAILING SILENCE</span>
+                <div class="big-mono"><span id="silenceMs">0</span> <small>ms</small></div>
+              </div>
+              <div class="latency-readout">
+                <span class="eyebrow">INFERENCE</span>
+                <div class="big-mono"><span id="inferenceMs">0.0</span> <small>ms</small></div>
+              </div>
+            </div>
+
+            <!-- Live Transcript -->
+            <div class="transcript-box">
+              <div class="transcript-header">
+                <span class="eyebrow">LIVE TRANSCRIPT (HINGLISH / ENGLISH)</span>
+                <div id="cueChips" class="cue-chips"></div>
+              </div>
+              <input
+                id="liveTranscriptInput"
+                type="text"
+                class="transcript-input"
+                placeholder="Speak into mic, click a scenario above, or type e.g. 'Mujhe Delhi se...'"
+              />
+            </div>
+
+            <!-- Probability Gauges -->
+            <div class="prob-grid">
+              <div class="prob-card">
+                <div class="prob-row">
+                  <span>Turn Complete — <strong>AI Should Respond</strong></span>
+                  <span id="pCompleteVal" class="mono-strong">0.0%</span>
+                </div>
+                <div class="bar-track">
+                  <div id="pCompleteBar" class="bar-fill bar-complete" style="width: 0%"></div>
+                  <div class="threshold-marker" style="left: 68%" title="Trigger Threshold (68%)"></div>
+                </div>
+              </div>
+              <div class="prob-card">
+                <div class="prob-row">
+                  <span>Speaker Will Continue — <strong>Hold Floor</strong></span>
+                  <span id="pContinueVal" class="mono-strong">100.0%</span>
+                </div>
+                <div class="bar-track">
+                  <div id="pContinueBar" class="bar-fill bar-continue" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Neural Cross-Modal Gate -->
+            <div class="gate-box">
+              <div class="prob-row">
+                <span class="eyebrow">NEURAL CROSS-MODAL GATE WEIGHTS</span>
+                <span class="mono-small">
+                  Acoustic <strong id="acGatePct">50%</strong> / Linguistic <strong id="lingGatePct">50%</strong>
+                </span>
+              </div>
+              <div class="gate-bar">
+                <div id="acGateFill" class="gate-ac" style="width: 50%"></div>
+                <div id="lingGateFill" class="gate-ling" style="width: 50%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Charts -->
+          <div class="card chart-card">
+            <div class="card-header">
+              <h3>Real-Time Completion Probability &amp; VAD Stream</h3>
+              <div class="legend">
+                <span class="leg-item"><i class="dot dot-v2"></i> TurnSense V2</span>
+                <span class="leg-item"><i class="dot dot-v1"></i> V1 Linear</span>
+                <span class="leg-item"><i class="dot dot-vad"></i> VAD Speech</span>
+                <span class="leg-item"><i class="dot dot-thresh"></i> Trigger (0.68)</span>
+              </div>
+            </div>
+            <canvas id="timelineCanvas" width="760" height="210"></canvas>
+            <div class="waveform-wrap">
+              <span class="eyebrow">AUDIO ENVELOPE / VAD ACTIVITY</span>
+              <canvas id="waveformCanvas" width="760" height="62"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Live Comparison vs Fixed Silence + Explainability + What-If Lab -->
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-header">
+              <h3>Live Comparison vs. Silence Baselines</h3>
+              <span id="scenarioNoteBadge" class="pill-info">Real-Time</span>
+            </div>
+            <p id="scenarioDesc" class="desc-small">
+              Compare when TurnSense V2 responds versus conventional fixed-silence timers (500ms, 800ms, 1200ms).
+            </p>
+            <div class="comparison-list" id="comparisonList">
+              <div class="comp-row comp-v2">
+                <div>
+                  <strong>TurnSense V2 (Calibrated Fusion)</strong>
+                  <small>Prosody + Hinglish Syntax + Hysteresis</small>
+                </div>
+                <span id="compV2State" class="status-tag tag-hold">WAITING</span>
+              </div>
+              <div class="comp-row">
+                <div>
+                  <strong>Fixed Silence (500ms)</strong>
+                  <small>Aggressive VAD timer</small>
+                </div>
+                <span id="comp500State" class="status-tag tag-idle">WAITING</span>
+              </div>
+              <div class="comp-row">
+                <div>
+                  <strong>Fixed Silence (800ms)</strong>
+                  <small>Standard telephony timer</small>
+                </div>
+                <span id="comp800State" class="status-tag tag-idle">WAITING</span>
+              </div>
+              <div class="comp-row">
+                <div>
+                  <strong>Fixed Silence (1200ms)</strong>
+                  <small>Conservative timer (high lag)</small>
+                </div>
+                <span id="comp1200State" class="status-tag tag-idle">WAITING</span>
+              </div>
+            </div>
+            <div id="scenarioScorecard" class="scorecard hidden"></div>
+            <div id="aiReplyBox" class="ai-reply-box hidden"></div>
+            <div id="ghostInterruptBox" class="ghost-interrupt-box hidden"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Analyze Your Own WAV Audio</h3>
+              <span class="eyebrow">REAL AUDIO UPLOAD</span>
+            </div>
+            <div class="whatif-form">
+              <input id="wavFileInput" type="file" accept=".wav,audio/wav" class="text-input" />
+              <input id="wavTranscriptInput" type="text" class="text-input" placeholder="Optional transcript (or leave blank to test Acoustic-only Gate)" />
+              <button id="analyzeWavBtn" class="btn btn-secondary">Analyze Uploaded WAV</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Why TurnSense Decided This</h3>
+              <span class="eyebrow">EXPLAINABILITY</span>
+            </div>
+            <ul id="reasonsList" class="reasons-list">
+              <li class="reason-empty">Speak or replay a scenario to inspect live prosodic &amp; linguistic attributions.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Quick What-If Evaluator</h3>
+              <span class="eyebrow">STATELESS API</span>
+            </div>
+            <div class="whatif-form">
+              <input id="evalText" type="text" class="text-input" value="Mujhe Delhi se..." placeholder="Enter Hinglish or English utterance" />
+              <div class="whatif-row">
+                <label>
+                  Pause (ms): <strong id="evalSilenceLabel">1100</strong>
+                  <input id="evalSilence" type="range" min="200" max="2000" step="50" value="1100" />
+                </label>
+                <label>
+                  Prosody Contour:
+                  <select id="evalContour" class="select-input">
+                    <option value="flat_hesitation" selected>Flat Hesitation</option>
+                    <option value="falling">Falling (Statement)</option>
+                    <option value="rising">Rising (Question)</option>
+                  </select>
+                </label>
+              </div>
+              <button id="runEvalBtn" class="btn btn-secondary">Evaluate Turn Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BENCHMARKS & ABLATION ==================== -->
+    <section id="tab-benchmarks" class="tab-panel">
+      <div class="card" style="margin-bottom: 16px; border-color: rgba(56, 189, 248, 0.45);">
+        <div class="card-header">
+          <h3>TurnSense V3 — Recorded clip benchmark (Pipecat Smart Turn v3.2)</h3>
+          <span id="v3BenchMeta" class="eyebrow">WHISPER-TINY (768-DIM) + 18-DIM STREAMING DSP</span>
+        </div>
+        <p id="verifiedResults" class="label-muted" style="line-height:1.65;margin-bottom:14px"></p>
+        <div class="kpi-strip" id="v3BenchmarkKpis" style="margin-bottom: 14px;"></div>
+        <div class="table-wrap">
+          <table class="data-table" id="v3BenchmarkTable">
+            <thead>
+              <tr>
+                <th>Model (Real Human Audio — Official Test Split)</th>
+                <th>Premature Interrupt (PIR ↓)</th>
+                <th>Missed Endpoint (MER ↓)</th>
+                <th>Turn-End F1 (↑)</th>
+                <th>ROC-AUC (↑)</th>
+                <th>ECE (↓)</th>
+                <th>Brier (↓)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="benchmarkKpis"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>V2 generated-audio benchmark</h3>
+          <span id="benchMeta" class="eyebrow">Loading...</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="benchmarkTable">
+            <thead>
+              <tr>
+                <th>Model / Baseline</th>
+                <th>Premature Interrupt (PIR ↓)</th>
+                <th>Missed Endpoint (MER ↓)</th>
+                <th>Turn-End F1 (↑)</th>
+                <th>ROC-AUC (↑)</th>
+                <th>ECE Calibration (↓)</th>
+                <th>Response Latency (↓)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <div class="card">
+          <div class="card-header">
+            <h3>Accuracy by Conversational Archetype</h3>
+            <span class="eyebrow">V2 vs FIXED 800ms</span>
+          </div>
+          <div id="archetypeBars" class="bars-container"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Hinglish vs. English &amp; Neural Gate Behavior</h3>
+            <span class="eyebrow">CROSS-MODAL ROBUSTNESS</span>
+          </div>
+          <div id="langAndGateBox"></div>
+          <div style="margin-top: 16px;">
+            <span class="eyebrow">PLATT CALIBRATION RELIABILITY CURVE (V2)</span>
+            <canvas id="calibrationCanvas" width="460" height="170"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-header">
+          <h3>Zero-Overlap OOD Real-DSP &amp; 12-Case Adversarial Stress Suite</h3>
+          <span id="oodMeta" class="eyebrow">UNSEEN TEMPLATES + DEVANAGARI + ASR DROPOUT</span>
+        </div>
+        <div id="oodSummaryStrip" class="kpi-strip" style="margin-bottom: 14px;"></div>
+        <div class="table-wrap">
+          <table class="data-table" id="adversarialTable">
+            <thead>
+              <tr>
+                <th>Adversarial Edge Case</th>
+                <th>Transcript</th>
+                <th>Pause</th>
+                <th>Expected</th>
+                <th>Predicted</th>
+                <th>P(Complete)</th>
+                <th>Gate (A/L)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MODEL INSIGHTS ==================== -->
+    <section id="tab-insights" class="tab-panel">
+      <div class="grid-two">
+        <div class="card">
+          <div class="card-header">
+            <h3>TurnSense V2 Architecture</h3>
+            <span class="eyebrow">CROSS-MODAL NEURAL + GBDT</span>
+          </div>
+          <div id="archDetails" class="arch-box"></div>
+          <div style="margin-top: 16px;">
+            <span class="eyebrow">PYTORCH GATED FUSION TRAINING CURVE</span>
+            <canvas id="trainingCanvas" width="480" height="175"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>64-Dimensional Feature Space</h3>
+            <span class="eyebrow">ACOUSTIC + HINGLISH NLP + SVD</span>
+          </div>
+          <div id="featureCatalog" class="feature-catalog"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 16px;">
+        <div class="card-header">
+          <h3>Live SQLite Session Telemetry</h3>
+          <button id="refreshTelemetryBtn" class="btn btn-ghost">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="telemetryTable">
+            <thead>
+              <tr>
+                <th>Source</th>
+                <th>Transcript</th>
+                <th>Silence (ms)</th>
+                <th>P(Complete)</th>
+                <th>Gate (A/L)</th>
+                <th>Decision</th>
+                <th>Inf (ms)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <audio id="scenarioAudioPlayer" class="hidden"></audio>
+  <script src="/static/app.js"></script>
+</body>
+</html>
